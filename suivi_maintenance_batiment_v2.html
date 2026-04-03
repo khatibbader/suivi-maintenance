@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi Maintenance Bâtiment</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f4f0;--surface:#ffffff;--surface2:#f8f7f3;--border:#e2e0d8;--border2:#cccac0;
+  --text:#1a1916;--text2:#6b6960;--text3:#9e9c94;
+  --accent:#2563eb;--accent-bg:#eff6ff;--accent-border:#bfdbfe;
+  --success:#16a34a;--success-bg:#f0fdf4;--success-border:#bbf7d0;
+  --warn:#b45309;--warn-bg:#fffbeb;--warn-border:#fde68a;
+  --danger:#dc2626;--danger-bg:#fef2f2;--danger-border:#fecaca;
+  --orange:#c2410c;--orange-bg:#fff7ed;--orange-border:#fed7aa;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;--purple-border:#ddd6fe;
+  --radius:10px;--radius-lg:14px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Geist',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-badge{width:34px;height:34px;background:#1a1916;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.logo-name{font-weight:600;font-size:.95rem}
+.logo-sub{font-size:.7rem;color:var(--text3);margin-top:1px;font-family:'Geist Mono',monospace;letter-spacing:.03em}
+.hdr-actions{display:flex;gap:7px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:.8rem;font-weight:500;transition:all .12s;line-height:1;white-space:nowrap}
+.btn:hover{border-color:var(--border2);color:var(--text);background:var(--surface2)}
+.btn-primary{background:var(--text);border-color:var(--text);color:#fff}
+.btn-primary:hover{background:#333;border-color:#333;color:#fff}
+.btn-danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.btn-danger:hover{background:#fee2e2}
+.btn-success{background:var(--success-bg);border-color:var(--success-border);color:var(--success)}
+.btn-success:hover{background:#dcfce7}
+.btn-sm{padding:5px 10px;font-size:.76rem;border-radius:7px}
+.btn-icon{width:28px;height:28px;padding:0;border-radius:7px;justify-content:center;font-size:13px}
+
+.tabs-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between}
+.tabs{display:flex}
+.tab{padding:14px 17px;border:none;background:none;color:var(--text2);font-family:inherit;font-size:.82rem;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;display:flex;align-items:center;gap:7px}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-count{font-size:.7rem;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:1px 7px;color:var(--text3);font-family:'Geist Mono',monospace}
+.tab.active .tab-count{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
+
+.stats-row{display:flex;gap:10px;padding:16px 28px;overflow-x:auto}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 16px;min-width:110px;flex-shrink:0}
+.stat-n{font-size:1.55rem;font-weight:600;font-family:'Geist Mono',monospace;line-height:1}
+.stat-l{font-size:.69rem;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.05em}
+
+.controls{padding:12px 28px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.search-box{position:relative;flex:1;min-width:190px}
+.search-box input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px 8px 32px;font-family:inherit;font-size:.82rem;color:var(--text);outline:none}
+.search-box input:focus{border-color:var(--accent)}
+.search-box svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.35;pointer-events:none}
+select.flt{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:.8rem;color:var(--text2);outline:none;cursor:pointer}
+select.flt:hover{border-color:var(--border2)}
+select.flt:focus{border-color:var(--accent)}
+
+main{padding:20px 28px;display:flex;flex-direction:column;gap:26px}
+
+/* Level colors */
+.level-header{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.level-pill{font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:20px;font-family:'Geist Mono',monospace;letter-spacing:.04em;white-space:nowrap}
+.level-pill.lv-general{background:#1a1916;color:#fff}
+.level-pill.lv-magasins{background:#15803d;color:#fff}
+.level-pill.lv-m1{background:#b45309;color:#fff}
+.level-pill.lv-0{background:#7c3aed;color:#fff}
+.level-pill.lv-1{background:#dc2626;color:#fff}
+.level-pill.lv-2{background:#0369a1;color:#fff}
+.level-pill.lv-3{background:#0f766e;color:#fff}
+.level-line{flex:1;height:1px;background:var(--border)}
+.level-count{font-size:.72rem;color:var(--text3);font-family:'Geist Mono',monospace;white-space:nowrap}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .15s,border-color .15s;display:flex;flex-direction:column}
+.card:hover{box-shadow:var(--shadow-md);border-color:var(--border2)}
+.card-top{padding:14px 15px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-lieu{font-weight:600;font-size:.9rem;color:var(--text);line-height:1.3;flex:1}
+.card-actions{display:flex;gap:4px;flex-shrink:0}
+.card-body{padding:0 15px 13px;flex:1;display:flex;flex-direction:column;gap:9px}
+.card-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.card-desc{font-size:.81rem;color:var(--text2);line-height:1.6;padding:9px 11px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
+.card-note{font-size:.74rem;color:var(--purple);background:var(--purple-bg);border:1px solid var(--purple-border);border-radius:7px;padding:6px 10px;display:flex;gap:6px;align-items:flex-start}
+.card-email-badge{font-size:.72rem;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:7px;padding:5px 9px;display:flex;gap:5px;align-items:center;cursor:pointer}
+.card-email-badge:hover{background:#dbeafe}
+.media-row{display:flex;gap:5px;flex-wrap:wrap}
+.thumb{width:50px;height:50px;border-radius:7px;border:1px solid var(--border);overflow:hidden;cursor:pointer;background:var(--surface2);flex-shrink:0;position:relative}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
+.thumb-pdf{background:#fef2f2;border-color:var(--danger-border);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.thumb-more{background:var(--text);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.69rem;font-family:'Geist Mono',monospace;font-weight:600}
+.card-footer{padding:9px 15px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--surface2)}
+.card-date{font-size:.71rem;color:var(--text3);font-family:'Geist Mono',monospace}
+.card-pub{font-size:.71rem;color:var(--text3);display:flex;align-items:center;gap:4px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block}
+.dot-g{background:var(--success)}.dot-a{background:var(--warn)}.dot-gr{background:var(--text3)}
+
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:.69rem;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.b-urg{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.b-hte{background:var(--orange-bg);color:var(--orange);border:1px solid var(--orange-border)}
+.b-norm{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}
+.b-low{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.b-dem{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.b-enc{background:var(--accent-bg);color:#1d4ed8;border:1px solid var(--accent-border)}
+.b-ok{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.b-real{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.b-cat{background:var(--surface);color:var(--text2);border:1px solid var(--border)}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:26px;width:min(620px,95vw);max-height:90vh;overflow-y:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.14)}
+.modal-title{font-size:1rem;font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:9px}
+.modal-close{position:absolute;top:13px;right:13px;width:27px;height:27px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:.95rem;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.modal-close:hover{background:var(--surface2)}
+.modal-sm{max-width:400px}
+
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fg label{font-size:.73rem;font-weight:500;color:var(--text2)}
+.fg input,.fg select,.fg textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-family:inherit;font-size:.82rem;color:var(--text);outline:none;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);background:var(--surface)}
+.fg textarea{resize:vertical;min-height:74px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.form-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:18px;padding-top:15px;border-top:1px solid var(--border)}
+.form-section{margin:16px 0 10px;font-size:.75rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.form-section::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Drop zones */
+.drop-zone{border:1.5px dashed var(--border2);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:all .15s;background:var(--surface2)}
+.drop-zone:hover,.drop-zone.over{border-color:var(--accent);background:var(--accent-bg)}
+.drop-zone p{font-size:.81rem;color:var(--text2)}
+.drop-zone em{color:var(--accent);font-style:normal}
+.drop-zone small{font-size:.71rem;color:var(--text3);display:block;margin-top:3px}
+.mp-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mp-item{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--border);flex-shrink:0}
+.mp-item img,.mp-item video{width:100%;height:100%;object-fit:cover}
+.mp-item-pdf{background:#fef2f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.mp-item-pdf span{font-size:1.4rem}
+.mp-item-pdf small{font-size:.55rem;color:var(--danger);font-weight:600;text-align:center;padding:0 4px;word-break:break-all;line-height:1.2}
+.mp-del{position:absolute;top:3px;right:3px;width:17px;height:17px;border-radius:4px;background:rgba(220,38,38,.9);color:#fff;border:none;font-size:.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+
+/* Email section */
+.email-area{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px;font-family:'Geist Mono',monospace;font-size:.77rem;color:var(--text);resize:vertical;min-height:90px;width:100%;outline:none}
+.email-area:focus{border-color:var(--accent)}
+.ep{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:12px;font-size:.77rem;margin-top:10px;display:none}
+.ep.show{display:block}
+.ep-row{display:flex;gap:8px;margin-bottom:5px;align-items:baseline}
+.ep-k{color:var(--text3);min-width:78px;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
+.ep-v{color:var(--text);font-size:.81rem}
+
+/* Stored email display in form */
+.email-stored{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.email-stored-header{display:flex;justify-content:space-between;align-items:center}
+.email-stored-title{font-size:.76rem;font-weight:600;color:var(--accent)}
+.email-stored-preview{font-size:.74rem;color:var(--text2);line-height:1.5;font-family:'Geist Mono',monospace;white-space:pre-wrap;word-break:break-all;max-height:80px;overflow:hidden}
+.email-stored-preview.expanded{max-height:none}
+
+/* Password modal */
+.pwd-wrap{position:relative}
+.pwd-wrap input{padding-right:38px}
+.pwd-tog{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0}
+.err{font-size:.73rem;color:var(--danger);display:none;margin-top:3px}
+.err.show{display:block}
+.pwd-change-link{font-size:.73rem;color:var(--accent);cursor:pointer;text-decoration:underline;margin-top:6px;display:inline-block}
+
+/* Lightbox */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:400;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.lb.open{display:flex}
+.lb img,.lb video{max-width:90vw;max-height:74vh;border-radius:8px}
+.lb-pdf-viewer{background:#fff;border-radius:8px;width:min(800px,90vw);height:80vh}
+.lb-nav{display:flex;gap:10px}
+.lb-nb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;padding:7px 17px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:.8rem}
+.lb-nb:hover{background:rgba(255,255,255,.2)}
+.lb-close{position:absolute;top:16px;right:20px;background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer}
+.lb-dl{position:absolute;top:16px;right:60px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:5px 12px;border-radius:7px;font-size:.78rem;cursor:pointer;font-family:inherit}
+.lb-dl:hover{background:rgba(255,255,255,.2)}
+.lb-label{color:rgba(255,255,255,.6);font-size:.76rem;font-family:'Geist Mono',monospace}
+
+.notif{position:fixed;bottom:20px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 15px;font-size:.82rem;z-index:999;transform:translateY(60px);opacity:0;transition:all .25s;box-shadow:var(--shadow-md)}
+.notif.show{transform:translateY(0);opacity:1}
+.notif.ok{border-left:3px solid var(--success);color:var(--success)}
+.notif.err{border-left:3px solid var(--danger);color:var(--danger)}
+.empty{padding:48px;text-align:center;color:var(--text3);font-size:.86rem}
+
+/* Email view modal */
+.email-full-view{font-family:'Geist Mono',monospace;font-size:.78rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;white-space:pre-wrap;word-break:break-all;max-height:60vh;overflow-y:auto;color:var(--text);line-height:1.6}
+
+/* Change pwd modal */
+.info-box{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:8px;padding:10px 12px;font-size:.78rem;color:var(--warn);margin-bottom:12px;line-height:1.5}
+
+@media(max-width:680px){
+  main,.controls,.stats-row{padding-left:14px;padding-right:14px}
+  .tabs-bar,header{padding-left:14px;padding-right:14px}
+  .cards-grid{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .hdr-actions .btn:not(.btn-primary){display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">🏢</div>
+    <div>
+      <div class="logo-name">Suivi Maintenance</div>
+      <div class="logo-sub">Bâtiment JL — Gestion des interventions</div>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn btn-sm" onclick="openEmailImport()">📧 Importer email</button>
+    <button class="btn btn-sm" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn btn-primary btn-sm" onclick="reqAuthNew()">+ Nouvelle demande</button>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('SUIVI',this)">
+      📋 Interventions &amp; Demandes <span class="tab-count" id="cnt-s">0</span>
+    </button>
+    <button class="tab" onclick="switchTab('ARCHIVES',this)">
+      📁 Archives <span class="tab-count" id="cnt-a">0</span>
+    </button>
+  </div>
+  <button class="btn btn-sm" onclick="archiveAllOk()" style="margin:0 0 0 12px" title="Déplacer les entrées terminées vers Archives">↘ Archiver les OK</button>
+</div>
+
+<div class="stats-row" id="statsRow"></div>
+
+<div class="controls">
+  <div class="search-box">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Rechercher lieu, description, catégorie…" id="searchInput" oninput="render()">
+  </div>
+  <select class="flt" id="fNiveau" onchange="render()"><option value="">Tous niveaux</option></select>
+  <select class="flt" id="fCat" onchange="render()"><option value="">Toutes catégories</option></select>
+  <select class="flt" id="fPrio" onchange="render()"><option value="">Toutes priorités</option></select>
+  <select class="flt" id="fStatus" onchange="render()"><option value="">Tous statuts</option></select>
+</div>
+
+<main id="mainContent"></main>
+
+<!-- ═══════════════════════════════════════════════════
+     PASSWORD GATE — Nouvelle demande
+════════════════════════════════════════════════════ -->
+<div class="overlay" id="pwdNewOverlay">
+  <div class="modal modal-sm">
+    <button class="modal-close" onclick="closePwdNew()">✕</button>
+    <div class="modal-title">🔒 Accès protégé</div>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:14px;line-height:1.6">La création d'une nouvelle demande est protégée par mot de passe administrateur.</p>
+    <div class="fg">
+      <label>Mot de passe</label>
+      <div class="pwd-wrap">
+        <input type="password" id="pwdNewInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')submitPwdNew()">
+        <button class="pwd-tog" onclick="toggleVis('pwdNewInput',this)">👁</button>
+      </div>
+      <div class="err" id="pwdNewErr">Mot de passe incorrect.</div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closePwdNew()">Annuler</button>
+      <button class="btn btn-primary" onclick="submitPwdNew()">Ouvrir le formulaire</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PASSWORD GATE — Edit / Delete
+════════════════════════════════════════════════════ -->
+<div class="overlay" id="pwdOverlay">
+  <div class="modal modal-sm">
+    <button class="modal-close" onclick="closePwd()">✕</button>
+    <div class="modal-title">🔒 Mot de passe requis</div>
+    <div class="fg">
+      <label>Mot de passe administrateur</label>
+      <div class="pwd-wrap">
+        <input type="password" id="pwdInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')submitPwd()">
+        <button class="pwd-tog" onclick="toggleVis('pwdInput',this)">👁</button>
+      </div>
+      <div class="err" id="pwdErr">Mot de passe incorrect.</div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closePwd()">Annuler</button>
+      <button class="btn btn-primary" onclick="submitPwd()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     CHANGE PASSWORD MODAL
+════════════════════════════════════════════════════ -->
+<div class="overlay" id="changePwdOverlay">
+  <div class="modal modal-sm">
+    <button class="modal-close" onclick="document.getElementById('changePwdOverlay').classList.remove('open')">✕</button>
+    <div class="modal-title">🔑 Modifier le mot de passe</div>
+    <div class="info-box">⚠️ Le nouveau mot de passe sera stocké localement dans ce navigateur.</div>
+    <div class="fg">
+      <label>Mot de passe actuel</label>
+      <div class="pwd-wrap">
+        <input type="password" id="cpOld" placeholder="••••••••">
+        <button class="pwd-tog" onclick="toggleVis('cpOld',this)">👁</button>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Nouveau mot de passe</label>
+      <div class="pwd-wrap">
+        <input type="password" id="cpNew" placeholder="••••••••">
+        <button class="pwd-tog" onclick="toggleVis('cpNew',this)">👁</button>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Confirmer le nouveau mot de passe</label>
+      <div class="pwd-wrap">
+        <input type="password" id="cpConf" placeholder="••••••••">
+        <button class="pwd-tog" onclick="toggleVis('cpConf',this)">👁</button>
+      </div>
+    </div>
+    <div class="err" id="cpErr" style="display:block;visibility:hidden"> </div>
+    <div class="form-actions">
+      <button class="btn" onclick="document.getElementById('changePwdOverlay').classList.remove('open')">Annuler</button>
+      <button class="btn btn-primary" onclick="doChangePwd()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MAIN FORM — Nouvelle / Modifier demande
+════════════════════════════════════════════════════ -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeForm()">✕</button>
+    <div class="modal-title" id="formTitle">✏️ Nouvelle demande</div>
+
+    <div class="frow">
+      <div class="fg"><label>Niveau</label>
+        <select id="fNiveau2"><option>Général</option><option>Niveau -1</option><option>Niveau 0</option><option>Niveau 1</option><option>Niveau 2</option><option>Niveau 3</option><option>Magasins</option></select>
+      </div>
+      <div class="fg"><label>Lieu / Espace</label><input type="text" id="fLieu" placeholder="Ex: Bureau 105, Salon…"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Priorité</label>
+        <select id="fPrio2"><option value="">Normale</option><option value="Haute">Haute</option><option value="trés Haute">Très Haute</option><option value="***">*** Urgent</option></select>
+      </div>
+      <div class="fg"><label>Catégorie</label>
+        <select id="fCat2"><option>Technique</option><option>Électricité</option><option>Maçonnerie</option><option>Menuiserie</option><option>Plomberie</option><option>Serrurerie</option><option>Isolation</option><option>Sécurité</option><option>Autre</option></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Date de demande</label><input type="date" id="fDate"></div>
+      <div class="fg"><label>Espace public</label>
+        <select id="fPublic"><option value="Non">Non</option><option value="Oui">Oui</option><option value="Oui/Non">Oui / Non</option></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Statut</label>
+        <select id="fStatus2"><option value="Demandé">Demandé</option><option value="en cours">En cours</option><option value="Ok">OK — Terminé</option><option value="réalisé">Réalisé</option></select>
+      </div>
+      <div class="fg"><label>Déplacer vers</label>
+        <select id="fSheet"><option value="SUIVI">En cours (SUIVI)</option><option value="ARCHIVES">Archives</option></select>
+      </div>
+    </div>
+    <div class="fg"><label>Description</label><textarea id="fDesc" placeholder="Décrivez le problème ou l'intervention…"></textarea></div>
+    <div class="fg"><label>Notes / Observations</label><input type="text" id="fNotes" placeholder="Informations complémentaires…"></div>
+
+    <!-- EMAIL DE PRISE EN CHARGE -->
+    <div class="form-section">📧 Email de prise en charge</div>
+    <div id="emailStoredWrap" style="display:none;margin-bottom:12px">
+      <div class="email-stored">
+        <div class="email-stored-header">
+          <span class="email-stored-title">📧 Email joint</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" onclick="toggleEmailPreview()">Voir</button>
+            <button class="btn btn-sm btn-danger" onclick="removeStoredEmail()">Retirer</button>
+          </div>
+        </div>
+        <div class="email-stored-preview" id="emailStoredPreview"></div>
+      </div>
+    </div>
+    <div id="emailAttachZone">
+      <div class="drop-zone" id="emailDropZone" onclick="openEmailAttach()">
+        <p>📧 Coller ou joindre un <em>email de prise en charge</em></p>
+        <small>Cliquez pour saisir le contenu de l'email</small>
+      </div>
+    </div>
+
+    <!-- MÉDIAS -->
+    <div class="form-section">📎 Photos &amp; Documents</div>
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileIn').click()"
+         ondragover="event.preventDefault();this.classList.add('over')"
+         ondragleave="this.classList.remove('over')"
+         ondrop="dropH(event)">
+      <p>Glissez-déposez ou <em>parcourez</em></p>
+      <small>Photos : JPG · PNG · GIF · WebP — Vidéos : MP4 · MOV — Documents : PDF — max 50 Mo</small>
+    </div>
+    <input type="file" id="fileIn" multiple accept="image/*,video/*,application/pdf,.pdf" style="display:none" onchange="addFiles(this.files)">
+    <div class="mp-grid" id="mpGrid"></div>
+
+    <div class="form-actions">
+      <button class="btn" onclick="openChangePwd()" style="margin-right:auto;font-size:.73rem;color:var(--text3)">🔑 Changer mdp</button>
+      <button class="btn" onclick="closeForm()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveRecord()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     EMAIL ATTACH MODAL (saisie dans le formulaire)
+════════════════════════════════════════════════════ -->
+<div class="overlay" id="emailAttachOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('emailAttachOverlay').classList.remove('open')">✕</button>
+    <div class="modal-title">📧 Joindre un email de prise en charge</div>
+    <p style="font-size:.81rem;color:var(--text2);margin-bottom:10px;line-height:1.6">Collez le contenu brut de l'email confirmant la prise en charge de cette demande. Il sera joint à la fiche et visible depuis la carte.</p>
+    <textarea class="email-area" id="emailAttachTxt" placeholder="De : prestataire@exemple.fr&#10;Objet : RE: Demande d'intervention Bureau 106&#10;Date : 15 mars 2025&#10;&#10;Bonjour,&#10;&#10;Nous confirmons la prise en charge de votre demande..."></textarea>
+    <div class="form-actions">
+      <button class="btn" onclick="document.getElementById('emailAttachOverlay').classList.remove('open')">Annuler</button>
+      <button class="btn btn-primary" onclick="attachEmail()">📎 Joindre cet email</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     EMAIL VIEW MODAL (lecture depuis la carte)
+════════════════════════════════════════════════════ -->
+<div class="overlay" id="emailViewOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('emailViewOverlay').classList.remove('open')">✕</button>
+    <div class="modal-title">📧 Email de prise en charge</div>
+    <div class="email-full-view" id="emailViewContent"></div>
+    <div class="form-actions">
+      <button class="btn" onclick="document.getElementById('emailViewOverlay').classList.remove('open')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     EMAIL IMPORT (depuis header)
+════════════════════════════════════════════════════ -->
+<div class="overlay" id="emailOv">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('emailOv').classList.remove('open')">✕</button>
+    <div class="modal-title">📧 Importer depuis un email</div>
+    <p style="font-size:.81rem;color:var(--text2);margin-bottom:13px;line-height:1.6">Collez le contenu brut d'un email de signalement. L'application extraira automatiquement les informations pour pré-remplir une nouvelle demande.</p>
+    <textarea class="email-area" id="emailTxt" placeholder="Objet: Problème chauffage bureau 201&#10;&#10;Bonjour,&#10;Je signale une fuite d'eau dans le couloir du niveau -1. C'est urgent.&#10;&#10;Cordialement, M. Dupont"></textarea>
+    <button class="btn btn-sm" onclick="parseEmail()" style="margin-top:10px">🔍 Analyser</button>
+    <div class="ep" id="epBox">
+      <div class="ep-row"><span class="ep-k">Lieu</span><span class="ep-v" id="epLieu">—</span></div>
+      <div class="ep-row"><span class="ep-k">Catégorie</span><span class="ep-v" id="epCat">—</span></div>
+      <div class="ep-row"><span class="ep-k">Priorité</span><span class="ep-v" id="epPrio">—</span></div>
+      <div class="ep-row"><span class="ep-k">Description</span><span class="ep-v" id="epDesc" style="line-height:1.5">—</span></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="document.getElementById('emailOv').classList.remove('open')">Annuler</button>
+      <button class="btn btn-primary" id="emailBtn" onclick="importEmailToForm()" style="display:none">↗ Créer la demande</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     CONFIRM DELETE
+════════════════════════════════════════════════════ -->
+<div class="overlay" id="confirmOv">
+  <div class="modal modal-sm">
+    <button class="modal-close" onclick="document.getElementById('confirmOv').classList.remove('open')">✕</button>
+    <div class="modal-title">🗑 Supprimer ?</div>
+    <p id="confirmMsg" style="font-size:.84rem;color:var(--text2);line-height:1.6;margin-bottom:20px">Cette action est irréversible.</p>
+    <div class="form-actions">
+      <button class="btn" onclick="document.getElementById('confirmOv').classList.remove('open')">Annuler</button>
+      <button class="btn btn-danger" onclick="doDelete()">Supprimer définitivement</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     LIGHTBOX
+════════════════════════════════════════════════════ -->
+<div class="lb" id="lb" onclick="if(event.target===this)closeLb()">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <button class="lb-dl" id="lbDl" onclick="downloadLbItem()">⬇ Télécharger</button>
+  <img id="lbImg" src="" style="display:none">
+  <video id="lbVid" controls style="display:none"></video>
+  <iframe id="lbPdf" class="lb-pdf-viewer" style="display:none" frameborder="0"></iframe>
+  <div class="lb-label" id="lbLabel"></div>
+  <div class="lb-nav">
+    <button class="lb-nb" onclick="lbGo(-1)">◀ Préc.</button>
+    <button class="lb-nb" onclick="lbGo(1)">Suiv. ▶</button>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE & CONSTANTS
+// ═══════════════════════════════════════════
+const DEFAULT_PWD = "admin2024";
+const LEVELS = ['Général','Magasins','Niveau -1','Niveau 0','Niveau 1','Niveau 2','Niveau 3'];
+const LEVEL_CSS = {'Général':'lv-general','Magasins':'lv-magasins','Niveau -1':'lv-m1','Niveau 0':'lv-0','Niveau 1':'lv-1','Niveau 2':'lv-2','Niveau 3':'lv-3'};
+
+const RAW_DATA = {
+  SUIVI:[
+    {id:'s1',niveau:'Général',lieu:'Saltos',prio:'Haute',date:'2024-06-01',pub:'Non',cat:'Technique',desc:'Mise en service SALTOS Magasins : problème saltos 3ème et 5ème étage. Installation des nouveaux saltos : porte sectionnelle, porte Maxence, porte jardin, patrimoine jardin, JLD, TD et réserve entretien sous-sol.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s2',niveau:'Niveau -1',lieu:'Vestiaire sous-sol',prio:'Haute',date:'2024-08-09',pub:'Non',cat:'Électricité',desc:'Cumulus changé mais pas alimenté en courant.',statut:'en cours',notes:'',media:[],emailPEC:''},
+    {id:'s3',niveau:'Niveau -1',lieu:'Coins des murs abîmés',prio:'***',date:'2026-01-01',pub:'Non',cat:'Maçonnerie',desc:'Installation des nouvelles cornières de protection.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s4',niveau:'Niveau -1',lieu:'Sous-sol / Accueil',prio:'Haute',date:'2025-12-10',pub:'Oui/Non',cat:'Technique',desc:'Changement de porte IS menant du sous-sol vers l\'accueil public, avec barre anti-panique.',statut:'Demandé',notes:'Réparé par ST, pas de barre antipanique',media:[],emailPEC:''},
+    {id:'s5',niveau:'Niveau -1',lieu:'Couloir sous-sol Chaufferie',prio:'Haute',date:'2022-09-19',pub:'Non',cat:'Maçonnerie',desc:'Fuite d\'eau en temps de pluie.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s6',niveau:'Niveau -1',lieu:'Couloir Chaufferie',prio:'trés Haute',date:'2025-01-30',pub:'Non',cat:'Maçonnerie',desc:'Apparition de fissures : demande de diagnostic et étude des risques.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s7',niveau:'Niveau 0',lieu:'Jardin',prio:'Haute',date:'2025-05-22',pub:'Oui',cat:'Électricité',desc:'Demande d\'installation d\'un ou deux coffrets de prises dans le jardin, finir la finition.',statut:'en cours',notes:'',media:[],emailPEC:''},
+    {id:'s8',niveau:'Niveau 0',lieu:'Garage Bibliomobile',prio:'',date:'2024-02-09',pub:'Non',cat:'Maçonnerie + Technique',desc:'Vérification volet et bouchage des trous.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s9',niveau:'Niveau 0',lieu:'Salon',prio:'Haute',date:'2025-10-12',pub:'Non',cat:'Technique',desc:'Installation barre antipanique.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s10',niveau:'Niveau 0',lieu:'Salle Bleue',prio:'Haute',date:'2025-06-18',pub:'Non',cat:'Menuiserie',desc:'Installation d\'une serrure.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s11',niveau:'Niveau 0',lieu:'Salon',prio:'Haute',date:'2025-09-08',pub:'Oui',cat:'Technique',desc:'Installation d\'une sonnette antivol liée à l\'accueil public.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s12',niveau:'Niveau 0',lieu:'RDC public : salon, actualité, enfance',prio:'Haute',date:'2024-07-16',pub:'Oui',cat:'Menuiserie',desc:'Les manivelles d\'ouverture des ouvrants sont bloquées ou inexistantes.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s13',niveau:'Niveau 0',lieu:'Parking vélo',prio:'Haute',date:'2024-11-08',pub:'Non',cat:'Électricité',desc:'Vérifier et changer l\'halogène (détection automatique fonctionnerait car on entend le clic).',statut:'Ok',notes:'FAIT',media:[],emailPEC:''},
+    {id:'s14',niveau:'Niveau 1',lieu:'Mezzanine',prio:'Haute',date:'2023-03-01',pub:'Oui',cat:'Menuiserie',desc:'Installer support vidéoprojecteur.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s15',niveau:'Niveau 1',lieu:'Bureaux 105',prio:'',date:'2023-10-01',pub:'Non',cat:'Menuiserie',desc:'Terminer intervention fenêtres 105.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s16',niveau:'Niveau 1',lieu:'Bureau 106',prio:'***',date:'2024-01-09',pub:'Non',cat:'Isolation',desc:'Fenêtre : manque d\'isolation, froid intense.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s17',niveau:'Niveau 1',lieu:'Bureau 109',prio:'***',date:'2025-03-17',pub:'Non',cat:'Menuiserie',desc:'Mécanisme volet en panne : manivelle tourne dans le vide.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s18',niveau:'Niveau 2',lieu:'Espace Patrimoine',prio:'***',date:'2026-01-13',pub:'Non',cat:'Plomberie',desc:'Radiateur non fixé.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s19',niveau:'Niveau 2',lieu:'Bureau de la Direction',prio:'***',date:'2026-01-13',pub:'Non',cat:'Électricité + Menuiserie',desc:'Bureau de la Directrice : variateur de lumière. Bureau de Carine : esthétique store + sol du bureau, manque des pièces en bois.',statut:'Demandé',notes:'',media:[],emailPEC:''},
+    {id:'s20',niveau:'Niveau 2',lieu:'Palier 2ème',prio:'Haute',date:'2023-10-01',pub:'Oui',cat:'Électricité',desc:'Réparer rampe palier + remplacer les ampoules. Rampe musique éteinte : court-circuit dès l\'allumage.',statut:'Demandé',notes:'Sera fait avec travaux du Patrimoine',media:[],emailPEC:''},
+    {id:'s21',niveau:'Niveau 2',lieu:'Tableau électrique espace Musique',prio:'Haute',date:'2024-11-08',pub:'Oui',cat:'Électricité',desc:'Sécuriser les câbles électriques derrière panneau en bois accessible par tous (TROU).',statut:'Demandé',notes:'Sera fait avec travaux du Patrimoine',media:[],emailPEC:''},
+  ],
+  ARCHIVES:[
+    {id:'a1',niveau:'Général',lieu:'Divers',prio:'',date:'2024-02-07',pub:'',cat:'Serrurerie',desc:'Double des clefs — 2× clefs boîte à lettre.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a2',niveau:'Magasins',lieu:'Magasin niveaux 1-2-3',prio:'',date:'2023-12-01',pub:'',cat:'Électricité',desc:'Vérifier l\'éclairage automatique aux niveaux -1, 1, 2 et 3.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a3',niveau:'Niveau 0',lieu:'Porte cochère / Sectionnelle',prio:'Haute',date:'2024-04-06',pub:'',cat:'Sécurité',desc:'Réparer la porte piéton qui ne ferme plus normalement.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a4',niveau:'Niveau 0',lieu:'Mezzanine',prio:'Haute',date:'2023-03-01',pub:'Oui',cat:'Électricité',desc:'Prolonger la goulotte et rajouter des prises.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a5',niveau:'Niveau 0',lieu:'Hall pro',prio:'',date:'2024-02-01',pub:'',cat:'Électricité',desc:'Ajouter luminaire manquant.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a6',niveau:'Niveau 0',lieu:'Espace de travail',prio:'Haute',date:'2023-11-16',pub:'Oui',cat:'Menuiserie',desc:'Changer portes manquantes.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a7',niveau:'Niveau 0',lieu:'Toilettes bureaux',prio:'',date:'2024-02-07',pub:'',cat:'Plomberie',desc:'Chasse d\'eau au niveau de l\'urinoir.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a8',niveau:'Niveau 1',lieu:'Mezzanine',prio:'Haute',date:'2023-03-01',pub:'Oui',cat:'Menuiserie',desc:'Changer portes cassées.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a9',niveau:'Niveau 2',lieu:'Arts',prio:'Haute',date:'2023-11-01',pub:'Oui',cat:'Menuiserie',desc:'Store à changer.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a10',niveau:'Niveau 2',lieu:'Toilettes bureaux',prio:'',date:'2024-02-07',pub:'',cat:'Plomberie',desc:'Urinoir bouché.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a11',niveau:'Niveau -1',lieu:'Couloir sortie secours / Régie',prio:'',date:'2023-11-01',pub:'',cat:'Électricité',desc:'Automatiser l\'éclairage.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a12',niveau:'Niveau -1',lieu:'Cave sous-sol',prio:'',date:'2024-01-23',pub:'',cat:'Électricité',desc:'Changement interrupteur éclairage.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+    {id:'a13',niveau:'Niveau -1',lieu:'Réserve alimentaire',prio:'',date:'2024-02-07',pub:'',cat:'Serrurerie',desc:'Changement de serrure avec 3 doubles clés, mise à jour de l\'organigramme de la biblio.',statut:'réalisé',notes:'',media:[],emailPEC:''},
+  ]
+};
+
+let DATA = JSON.parse(localStorage.getItem('maint_v3')||'null') || JSON.parse(JSON.stringify(RAW_DATA));
+let TAB = 'SUIVI', editing = null, pending = null;
+let mediaBuf = [], emailBuf = '', parsedEmail = null;
+let lbList = [], lbIdx = 0;
+
+function getPwd(){ return localStorage.getItem('maint_pwd') || DEFAULT_PWD; }
+function save(){ localStorage.setItem('maint_v3', JSON.stringify(DATA)); }
+function uid(){ return 'r'+Date.now()+Math.random().toString(36).slice(2,5); }
+function fmtDate(d){ if(!d)return'—'; const dt=new Date(d); if(isNaN(dt))return d; return dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}); }
+function toast(m,t='ok'){ const n=document.getElementById('notif'); n.textContent=(t==='ok'?'✓ ':'✗ ')+m; n.className='notif show '+t; clearTimeout(n._t); n._t=setTimeout(()=>n.className='notif',3200); }
+function isOk(s){ return['ok','réalisé','realise','fait','terminé'].includes((s||'').toLowerCase().trim()); }
+function isEnc(s){ return(s||'').toLowerCase().includes('cours'); }
+function isDem(s){ return(s||'').toLowerCase().includes('demand'); }
+function toggleVis(id,btn){ const i=document.getElementById(id); i.type=i.type==='password'?'text':'password'; btn.textContent=i.type==='password'?'👁':'🙈'; }
+
+// ═══════════════════════════════════════════
+// BADGES
+// ═══════════════════════════════════════════
+function prioBadge(p){
+  const v=(p||'').toLowerCase();
+  if(v.includes('très')||v.includes('tres')||p==='***')return`<span class="badge b-urg">⬤ ${p==='***'?'URGENT':p}</span>`;
+  if(v==='haute')return`<span class="badge b-hte">▲ Haute</span>`;
+  if(v)return`<span class="badge b-norm">${p}</span>`;
+  return`<span class="badge b-low">Normale</span>`;
+}
+function stBadge(s){
+  if(isOk(s))return`<span class="badge b-ok">✓ ${s||'OK'}</span>`;
+  if(isEnc(s))return`<span class="badge b-enc">● En cours</span>`;
+  if(isDem(s))return`<span class="badge b-dem">○ Demandé</span>`;
+  return`<span class="badge b-dem">${s||'—'}</span>`;
+}
+function pubBit(p){
+  const v=(p||'').toLowerCase();
+  if(v==='oui')return`<span class="dot dot-g"></span> Public`;
+  if(v==='oui/non')return`<span class="dot dot-a"></span> Mixte`;
+  if(v==='non')return`<span class="dot dot-gr"></span> Privé`;
+  return'';
+}
+
+// ═══════════════════════════════════════════
+// STATS & RENDER
+// ═══════════════════════════════════════════
+function renderStats(){
+  const r=DATA[TAB], tot=r.length,
+    urg=r.filter(x=>['***','trés haute','tres haute'].includes((x.prio||'').toLowerCase())||x.prio==='***').length,
+    enc=r.filter(x=>isEnc(x.statut)).length,
+    dem=r.filter(x=>isDem(x.statut)).length,
+    ok=r.filter(x=>isOk(x.statut)).length,
+    wm=r.filter(x=>(x.media||[]).length>0).length,
+    wep=r.filter(x=>x.emailPEC).length;
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat-card"><div class="stat-n">${tot}</div><div class="stat-l">Total</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:var(--danger)">${urg}</div><div class="stat-l">Urgentes</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:var(--accent)">${enc}</div><div class="stat-l">En cours</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:var(--text2)">${dem}</div><div class="stat-l">Demandées</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:var(--success)">${ok}</div><div class="stat-l">Terminées</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:var(--purple)">${wm}</div><div class="stat-l">Avec médias</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:var(--accent)">${wep}</div><div class="stat-l">Email PEC</div></div>`;
+  document.getElementById('cnt-s').textContent=DATA.SUIVI.length;
+  document.getElementById('cnt-a').textContent=DATA.ARCHIVES.length;
+}
+
+function populateFilters(){
+  const rows=DATA[TAB];
+  const fill=(id,arr,label)=>{
+    const el=document.getElementById(id),cur=el.value;
+    el.innerHTML=`<option value="">${label}</option>`+[...new Set(arr.filter(Boolean))].map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');
+  };
+  fill('fNiveau',rows.map(r=>r.niveau),'Tous niveaux');
+  fill('fCat',rows.map(r=>r.cat),'Toutes catégories');
+  fill('fPrio',rows.map(r=>r.prio),'Toutes priorités');
+  fill('fStatus',rows.map(r=>r.statut),'Tous statuts');
+}
+
+function render(){
+  renderStats();
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const fN=document.getElementById('fNiveau').value, fC=document.getElementById('fCat').value,
+        fP=document.getElementById('fPrio').value,   fS=document.getElementById('fStatus').value;
+  let rows=DATA[TAB].filter(r=>{
+    const t=[r.niveau,r.lieu,r.cat,r.desc,r.notes,r.statut].join(' ').toLowerCase();
+    if(q&&!t.includes(q))return false;
+    if(fN&&r.niveau!==fN)return false;
+    if(fC&&r.cat!==fC)return false;
+    if(fP&&r.prio!==fP)return false;
+    if(fS&&r.statut!==fS)return false;
+    return true;
+  });
+  const grp={};
+  rows.forEach(r=>{const k=r.niveau||'Autre';(grp[k]=grp[k]||[]).push(r);});
+  const sorted=Object.keys(grp).sort((a,b)=>{
+    const ai=LEVELS.indexOf(a),bi=LEVELS.indexOf(b);
+    if(ai<0&&bi<0)return a.localeCompare(b);
+    if(ai<0)return 1; if(bi<0)return-1; return ai-bi;
+  });
+  const mc=document.getElementById('mainContent');
+  if(!rows.length){mc.innerHTML='<div class="empty">📭 Aucun résultat pour ces critères.</div>';return;}
+  mc.innerHTML=sorted.map(niv=>{
+    const css=LEVEL_CSS[niv]||'lv-general';
+    return`<div>
+      <div class="level-header">
+        <span class="level-pill ${css}">${niv}</span>
+        <div class="level-line"></div>
+        <span class="level-count">${grp[niv].length} entrée${grp[niv].length>1?'s':''}</span>
+      </div>
+      <div class="cards-grid">${grp[niv].map(r=>cardHtml(r)).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function cardHtml(r){
+  const media=r.media||[];
+  let thumbs='';
+  if(media.length){
+    const show=media.slice(0,4);
+    thumbs='<div class="media-row">'+show.map((m,i)=>{
+      if(m.type==='application/pdf'||m.name?.endsWith('.pdf')){
+        return`<div class="thumb thumb-pdf" onclick='openLbAt(${JSON.stringify(media)},${i})' title="${m.name||'PDF'}">📄</div>`;
+      }
+      if(m.type?.startsWith('image')){
+        return`<div class="thumb" onclick='openLbAt(${JSON.stringify(media)},${i})'><img src="${m.url}" loading="lazy"></div>`;
+      }
+      return`<div class="thumb" onclick='openLbAt(${JSON.stringify(media)},${i})'><video src="${m.url}"></video></div>`;
+    }).join('')
+    +(media.length>4?`<div class="thumb thumb-more" onclick="openMediaViewCard('${r.id}','${TAB}')">+${media.length-4}</div>`:'')
+    +'</div>';
+  }
+  const note=r.notes?`<div class="card-note"><span style="flex-shrink:0">💬</span><span>${r.notes}</span></div>`:'';
+  const emailBadge=r.emailPEC?`<div class="card-email-badge" onclick="viewEmail('${r.id}','${TAB}')">📧 Email PEC joint</div>`:'';
+  return`<div class="card">
+    <div class="card-top">
+      <div class="card-lieu">${r.lieu||'—'}</div>
+      <div class="card-actions">
+        <button class="btn btn-icon" title="Modifier" onclick="reqAuth('edit','${r.id}','${TAB}')">✏️</button>
+        <button class="btn btn-icon" title="Supprimer" onclick="reqAuth('del','${r.id}','${TAB}')" style="color:var(--danger);border-color:var(--danger-border)">🗑</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-meta">${prioBadge(r.prio)}${stBadge(r.statut)}<span class="badge b-cat">${r.cat||'—'}</span></div>
+      <div class="card-desc">${r.desc||'—'}</div>
+      ${note}${emailBadge}${thumbs}
+    </div>
+    <div class="card-footer">
+      <span class="card-date">📅 ${fmtDate(r.date)}</span>
+      <span class="card-pub">${pubBit(r.pub)}</span>
+    </div>
+  </div>`;
+}
+
+function switchTab(t,btn){
+  TAB=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  populateFilters(); render();
+}
+
+function archiveAllOk(){
+  const ok=DATA.SUIVI.filter(r=>isOk(r.statut));
+  if(!ok.length){toast('Aucune entrée terminée à archiver');return;}
+  DATA.ARCHIVES.push(...ok);
+  DATA.SUIVI=DATA.SUIVI.filter(r=>!isOk(r.statut));
+  save(); populateFilters(); render(); toast(`${ok.length} entrée(s) archivée(s)`);
+}
+
+// ═══════════════════════════════════════════
+// EMAIL VIEW (from card)
+// ═══════════════════════════════════════════
+function viewEmail(id, sheet){
+  const r=DATA[sheet].find(x=>x.id===id);
+  if(!r||!r.emailPEC)return;
+  document.getElementById('emailViewContent').textContent=r.emailPEC;
+  document.getElementById('emailViewOverlay').classList.add('open');
+}
+
+// ═══════════════════════════════════════════
+// PASSWORD — NOUVELLE DEMANDE
+// ═══════════════════════════════════════════
+function reqAuthNew(){
+  document.getElementById('pwdNewInput').value='';
+  document.getElementById('pwdNewErr').classList.remove('show');
+  document.getElementById('pwdNewOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('pwdNewInput').focus(),120);
+}
+function closePwdNew(){ document.getElementById('pwdNewOverlay').classList.remove('open'); }
+function submitPwdNew(){
+  if(document.getElementById('pwdNewInput').value !== getPwd()){
+    document.getElementById('pwdNewErr').classList.add('show');
+    document.getElementById('pwdNewInput').value=''; return;
+  }
+  closePwdNew();
+  openNewForm();
+}
+
+// ═══════════════════════════════════════════
+// PASSWORD — EDIT / DELETE
+// ═══════════════════════════════════════════
+function reqAuth(action,id,sheet){
+  pending={action,id,sheet};
+  document.getElementById('pwdInput').value='';
+  document.getElementById('pwdErr').classList.remove('show');
+  document.getElementById('pwdOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('pwdInput').focus(),120);
+}
+function closePwd(){ document.getElementById('pwdOverlay').classList.remove('open'); pending=null; }
+function submitPwd(){
+  if(document.getElementById('pwdInput').value !== getPwd()){
+    document.getElementById('pwdErr').classList.add('show');
+    document.getElementById('pwdInput').value=''; return;
+  }
+  closePwd();
+  if(pending.action==='edit') openEdit(pending.id, pending.sheet);
+  if(pending.action==='del')  askDel(pending.id, pending.sheet);
+}
+
+// ═══════════════════════════════════════════
+// CHANGE PASSWORD
+// ═══════════════════════════════════════════
+function openChangePwd(){
+  ['cpOld','cpNew','cpConf'].forEach(id=>document.getElementById(id).value='');
+  const e=document.getElementById('cpErr');e.style.visibility='hidden';e.textContent=' ';
+  document.getElementById('changePwdOverlay').classList.add('open');
+}
+function doChangePwd(){
+  const old=document.getElementById('cpOld').value;
+  const nw=document.getElementById('cpNew').value;
+  const cf=document.getElementById('cpConf').value;
+  const err=document.getElementById('cpErr');
+  err.style.visibility='visible';
+  if(old!==getPwd()){err.textContent='Mot de passe actuel incorrect.';err.style.display='block';return;}
+  if(nw.length<4){err.textContent='Le nouveau mot de passe doit contenir au moins 4 caractères.';err.style.display='block';return;}
+  if(nw!==cf){err.textContent='Les mots de passe ne correspondent pas.';err.style.display='block';return;}
+  localStorage.setItem('maint_pwd',nw);
+  document.getElementById('changePwdOverlay').classList.remove('open');
+  toast('Mot de passe modifié avec succès');
+}
+
+// ═══════════════════════════════════════════
+// FORM — OPEN / CLOSE / SAVE
+// ═══════════════════════════════════════════
+function resetForm(){
+  ['fLieu','fDesc','fNotes'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('fNiveau2').selectedIndex=0;
+  document.getElementById('fPrio2').selectedIndex=0;
+  document.getElementById('fCat2').selectedIndex=0;
+  document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('fPublic').value='Non';
+  document.getElementById('fStatus2').value='Demandé';
+  document.getElementById('fSheet').value=TAB;
+  mediaBuf=[]; emailBuf='';
+  renderMp(); updateEmailStoredUI();
+}
+function openNewForm(){
+  editing=null;
+  document.getElementById('formTitle').textContent='✏️ Nouvelle demande';
+  resetForm();
+  document.getElementById('formOverlay').classList.add('open');
+}
+function openEdit(id,sheet){
+  const r=DATA[sheet].find(x=>x.id===id); if(!r)return;
+  editing={id,sheet};
+  mediaBuf=(r.media||[]).map(m=>({...m}));
+  emailBuf=r.emailPEC||'';
+  document.getElementById('formTitle').textContent='✏️ Modifier — '+r.lieu;
+  document.getElementById('fNiveau2').value=r.niveau||'';
+  document.getElementById('fLieu').value=r.lieu||'';
+  document.getElementById('fPrio2').value=r.prio||'';
+  document.getElementById('fCat2').value=r.cat||'';
+  document.getElementById('fDate').value=r.date||'';
+  document.getElementById('fPublic').value=r.pub||'Non';
+  document.getElementById('fStatus2').value=r.statut||'Demandé';
+  document.getElementById('fDesc').value=r.desc||'';
+  document.getElementById('fNotes').value=r.notes||'';
+  document.getElementById('fSheet').value=sheet;
+  renderMp(); updateEmailStoredUI();
+  document.getElementById('formOverlay').classList.add('open');
+}
+function closeForm(){ document.getElementById('formOverlay').classList.remove('open'); }
+function saveRecord(){
+  const lieu=document.getElementById('fLieu').value.trim();
+  if(!lieu){toast('Veuillez renseigner le lieu / espace.','err');return;}
+  const ts=document.getElementById('fSheet').value;
+  const rec={
+    id: editing?editing.id:uid(),
+    niveau: document.getElementById('fNiveau2').value,
+    lieu,
+    prio: document.getElementById('fPrio2').value,
+    cat:  document.getElementById('fCat2').value,
+    date: document.getElementById('fDate').value,
+    pub:  document.getElementById('fPublic').value,
+    statut: document.getElementById('fStatus2').value,
+    desc: document.getElementById('fDesc').value,
+    notes: document.getElementById('fNotes').value,
+    media: [...mediaBuf],
+    emailPEC: emailBuf
+  };
+  if(editing){
+    if(editing.sheet!==ts){
+      DATA[editing.sheet]=DATA[editing.sheet].filter(r=>r.id!==editing.id);
+      DATA[ts].push(rec);
+    } else {
+      const i=DATA[editing.sheet].findIndex(r=>r.id===editing.id);
+      if(i>=0)DATA[editing.sheet][i]=rec;
+    }
+    toast('Entrée modifiée');
+  } else {
+    DATA[ts].push(rec);
+    toast('Nouvelle demande créée');
+  }
+  save(); closeForm(); populateFilters(); render();
+}
+
+// ═══════════════════════════════════════════
+// DELETE
+// ═══════════════════════════════════════════
+function askDel(id,sheet){
+  const r=DATA[sheet].find(x=>x.id===id);
+  document.getElementById('confirmMsg').textContent=`Supprimer "${r?.lieu||id}" ? Cette action est irréversible.`;
+  pending={action:'del2',id,sheet};
+  document.getElementById('confirmOv').classList.add('open');
+}
+function doDelete(){
+  const{id,sheet}=pending;
+  DATA[sheet]=DATA[sheet].filter(r=>r.id!==id);
+  save(); document.getElementById('confirmOv').classList.remove('open');
+  populateFilters(); render(); toast('Entrée supprimée');
+}
+
+// ═══════════════════════════════════════════
+// MEDIA — Upload (photos, vidéos, PDF)
+// ═══════════════════════════════════════════
+function dropH(e){
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('over');
+  addFiles(e.dataTransfer.files);
+}
+function addFiles(files){
+  [...files].forEach(f=>{
+    if(f.size>52428800){toast('Fichier trop volumineux (max 50 Mo)','err');return;}
+    const isPdf=f.type==='application/pdf'||f.name?.toLowerCase().endsWith('.pdf');
+    const allowed=f.type.startsWith('image')||f.type.startsWith('video')||isPdf;
+    if(!allowed){toast(`Type non supporté : ${f.name}`,'err');return;}
+    const rd=new FileReader();
+    rd.onload=e=>{
+      mediaBuf.push({url:e.target.result,type:isPdf?'application/pdf':f.type,name:f.name});
+      renderMp();
+    };
+    rd.readAsDataURL(f);
+  });
+}
+function renderMp(){
+  document.getElementById('mpGrid').innerHTML=mediaBuf.map((m,i)=>{
+    if(m.type==='application/pdf'){
+      const short=(m.name||'PDF').slice(0,12);
+      return`<div class="mp-item mp-item-pdf" onclick="openLbAt(mediaBuf,${i})" title="${m.name||'PDF'}">
+        <span>📄</span><small>${short}</small>
+        <button class="mp-del" onclick="event.stopPropagation();mediaBuf.splice(${i},1);renderMp()">✕</button>
+      </div>`;
+    }
+    if(m.type?.startsWith('image')){
+      return`<div class="mp-item"><img src="${m.url}">
+        <button class="mp-del" onclick="mediaBuf.splice(${i},1);renderMp()">✕</button>
+      </div>`;
+    }
+    return`<div class="mp-item"><video src="${m.url}"></video>
+      <button class="mp-del" onclick="mediaBuf.splice(${i},1);renderMp()">✕</button>
+    </div>`;
+  }).join('');
+}
+function openMediaViewCard(id,sheet){
+  const r=DATA[sheet].find(x=>x.id===id);
+  if(r)openLbAt(r.media||[],0);
+}
+
+// ═══════════════════════════════════════════
+// EMAIL ATTACH (in form)
+// ═══════════════════════════════════════════
+function openEmailAttach(){
+  document.getElementById('emailAttachTxt').value='';
+  document.getElementById('emailAttachOverlay').classList.add('open');
+}
+function attachEmail(){
+  const txt=document.getElementById('emailAttachTxt').value.trim();
+  if(!txt){toast('Collez le contenu de l\'email d\'abord.','err');return;}
+  emailBuf=txt;
+  document.getElementById('emailAttachOverlay').classList.remove('open');
+  updateEmailStoredUI();
+  toast('Email joint à la demande');
+}
+function removeStoredEmail(){ emailBuf=''; updateEmailStoredUI(); }
+function updateEmailStoredUI(){
+  const wrap=document.getElementById('emailStoredWrap');
+  const zone=document.getElementById('emailAttachZone');
+  const prev=document.getElementById('emailStoredPreview');
+  if(emailBuf){
+    prev.textContent=emailBuf.slice(0,200)+(emailBuf.length>200?'…':'');
+    wrap.style.display='block';
+    zone.style.display='none';
+  } else {
+    wrap.style.display='none';
+    zone.style.display='block';
+  }
+}
+function toggleEmailPreview(){
+  const p=document.getElementById('emailStoredPreview');
+  p.classList.toggle('expanded');
+  p.style.maxHeight=p.classList.contains('expanded')?'none':'80px';
+}
+
+// ═══════════════════════════════════════════
+// EMAIL IMPORT (from header → parse → create form)
+// ═══════════════════════════════════════════
+function openEmailImport(){
+  document.getElementById('emailTxt').value='';
+  document.getElementById('epBox').classList.remove('show');
+  document.getElementById('emailBtn').style.display='none';
+  parsedEmail=null;
+  document.getElementById('emailOv').classList.add('open');
+}
+function parseEmail(){
+  const txt=document.getElementById('emailTxt').value.trim();
+  if(!txt){toast('Collez d\'abord le contenu d\'un email','err');return;}
+  const tl=txt.toLowerCase(), lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);
+  let prio='',cat='Technique',lieu='',desc='';
+  if(tl.includes('urgent')||tl.includes('critique')||tl.includes('danger'))prio='***';
+  else if(tl.includes('important')||tl.includes('priorité')||tl.includes('priority'))prio='Haute';
+  const catMap=[['électri','Électricité'],['fuite','Plomberie'],['eau','Plomberie'],['robinet','Plomberie'],['maçon','Maçonnerie'],['fissur','Maçonnerie'],['porte','Menuiserie'],['fenêtre','Menuiserie'],['fenetre','Menuiserie'],['volet','Menuiserie'],['serrur','Serrurerie'],['chauffage','Technique'],['clim','Technique'],['ventil','Technique'],['isol','Isolation'],['sécurit','Sécurité']];
+  for(const[k,v]of catMap){if(tl.includes(k)){cat=v;break;}}
+  const lm=txt.match(/\b(bureau\s+\d+\w*|salle\s+\w+|couloir\s+\w+|niveau\s+-?\d+|parking\s+\w+|jardin|hall|mezzanine|réserve|cave|toilette|sous-sol)/i);
+  if(lm)lieu=lm[0];
+  else{const obj=lines.find(l=>/^(objet|sujet)\s*:/i.test(l));if(obj)lieu=obj.replace(/^(objet|sujet)\s*:\s*/i,'');}
+  const body=lines.filter(l=>!/^(objet|sujet|de|à|cc|date|bonjour|cordialement|merci|bien cordialement)/i.test(l)).join(' ');
+  desc=body.substring(0,300);
+  parsedEmail={lieu,cat,prio,desc,raw:txt};
+  document.getElementById('epLieu').textContent=lieu||'Non détecté';
+  document.getElementById('epCat').textContent=cat;
+  document.getElementById('epPrio').textContent=prio||'Normale';
+  document.getElementById('epDesc').textContent=desc;
+  document.getElementById('epBox').classList.add('show');
+  document.getElementById('emailBtn').style.display='';
+}
+function importEmailToForm(){
+  if(!parsedEmail)return;
+  document.getElementById('emailOv').classList.remove('open');
+  // Must pass pwd gate
+  document.getElementById('pwdNewInput').value='';
+  document.getElementById('pwdNewErr').classList.remove('show');
+  document.getElementById('pwdNewOverlay').classList.add('open');
+  // Patch: after pwd success, open form with parsed data
+  window._pendingImport=parsedEmail;
+  setTimeout(()=>document.getElementById('pwdNewInput').focus(),120);
+}
+// Override submitPwdNew to handle import case
+const _origSubmitPwdNew = submitPwdNew;
+submitPwdNew = function(){
+  if(document.getElementById('pwdNewInput').value !== getPwd()){
+    document.getElementById('pwdNewErr').classList.add('show');
+    document.getElementById('pwdNewInput').value=''; return;
+  }
+  closePwdNew();
+  if(window._pendingImport){
+    const p=window._pendingImport; window._pendingImport=null;
+    editing=null; mediaBuf=[]; emailBuf='';
+    document.getElementById('formTitle').textContent='📧 Depuis email';
+    document.getElementById('fNiveau2').selectedIndex=0;
+    document.getElementById('fLieu').value=p.lieu||'';
+    document.getElementById('fPrio2').value=p.prio||'';
+    document.getElementById('fCat2').value=p.cat||'Technique';
+    document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+    document.getElementById('fPublic').value='Non';
+    document.getElementById('fStatus2').value='Demandé';
+    document.getElementById('fDesc').value=p.desc||'';
+    document.getElementById('fNotes').value='Importé depuis email';
+    document.getElementById('fSheet').value='SUIVI';
+    // Store raw email as PEC
+    emailBuf=p.raw||'';
+    renderMp(); updateEmailStoredUI();
+    document.getElementById('formOverlay').classList.add('open');
+  } else {
+    openNewForm();
+  }
+};
+
+// ═══════════════════════════════════════════
+// LIGHTBOX (images, videos, PDFs)
+// ═══════════════════════════════════════════
+function openLbAt(list, idx){ lbList=list; lbIdx=idx; lbShow(); document.getElementById('lb').classList.add('open'); }
+function lbShow(){
+  const m=lbList[lbIdx];
+  const img=document.getElementById('lbImg');
+  const vid=document.getElementById('lbVid');
+  const pdf=document.getElementById('lbPdf');
+  const lbl=document.getElementById('lbLabel');
+  img.style.display=vid.style.display=pdf.style.display='none';
+  vid.pause();
+  lbl.textContent=(m.name||'')+(lbList.length>1?` (${lbIdx+1}/${lbList.length})`:'');
+  if(m.type==='application/pdf'){
+    pdf.src=m.url; pdf.style.display='block';
+  } else if(m.type?.startsWith('image')){
+    img.src=m.url; img.style.display='block';
+  } else {
+    vid.src=m.url; vid.style.display='block';
+  }
+}
+function lbGo(d){ lbIdx=(lbIdx+d+lbList.length)%lbList.length; lbShow(); }
+function closeLb(){ document.getElementById('lb').classList.remove('open'); document.getElementById('lbVid').pause(); }
+function downloadLbItem(){
+  const m=lbList[lbIdx]; if(!m)return;
+  const a=document.createElement('a');
+  a.href=m.url; a.download=m.name||'fichier';
+  a.click();
+}
+
+// ═══════════════════════════════════════════
+// CSV EXPORT
+// ═══════════════════════════════════════════
+function exportCSV(){
+  const rows=DATA[TAB];
+  const csv=[['Niveau','Lieu','Priorité','Catégorie','Date','Espace Public','Description','Statut','Notes','Email PEC'].join(';'),
+    ...rows.map(r=>[r.niveau,r.lieu,r.prio,r.cat,r.date,r.pub,`"${(r.desc||'').replace(/"/g,'""')}"`,r.statut,r.notes,r.emailPEC?'Oui':'Non'].join(';'))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`maintenance_${TAB.toLowerCase()}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+populateFilters(); render();
+</script>
+</body>
+</html>
